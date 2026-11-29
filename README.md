@@ -13,8 +13,7 @@
 
 > [!IMPORTANT]
 > **Do the warm and the shader preload before you play** ([how](#️-strongly-recommended-the-warm-and-the-shader-preload)).
-> **Faça o warm e o preload dos shaders antes de jogar** ([como](#️-recomendadíssimo-o-warm-e-o-preload-dos-shaders)).
-> The preset below is tuned for my PC (RTX 5070 12 GB · Ryzen 7 9800X3D · 32 GB) · O preset é para o meu PC.
+> The preset below is tuned for my PC (RTX 5070 12 GB · Ryzen 7 9800X3D · 32 GB).
 
 <p align="center">
   <a href="#english">English</a> · <a href="#português-br">Português (BR)</a>
@@ -136,6 +135,10 @@ Do the warm first, then play with the preload. The numbers above were measured a
 
 ## Português (BR)
 
+> [!IMPORTANT]
+> **Faça o warm e o preload dos shaders antes de jogar** ([como](#️-recomendadíssimo-o-warm-e-o-preload-dos-shaders)).
+> O preset abaixo é para o meu PC (RTX 5070 12 GB · Ryzen 7 9800X3D · 32 GB).
+
 > **Nenhum arquivo do jogo está neste repositório.** Você precisa da sua própria cópia da versão de Xbox Series
 > `v1.0.2.1` (`game_scarlett_master.exe`). Veja [docs/asset-policy.md](docs/asset-policy.md).
 
@@ -246,4 +249,5 @@ Faça o warm primeiro e depois jogue com o preload. Os números acima foram medi
 
 ---
 
+<p align="center"><sub>Built on the work of the VIctory team · Feito sobre o trabalho do time VIctory</sub></p>
 <p align="center"><sub>GPL‑3.0‑or‑later · see <a href="LICENSE">LICENSE</a></sub></p>

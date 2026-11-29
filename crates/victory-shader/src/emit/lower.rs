@@ -111,7 +111,7 @@ fn counted_in_threads(parts: &Parts) -> bool {
 }
 
 /// [`lower`]; `counted`: the lanes past a dispatch's count of threads leave
-/// at once (`shader.rs` `USER_DISPATCH_THREADS_X`; after DexNom/VIctory
+/// at once (`shader.rs` `USER_DISPATCH_THREADS_X`; after the VIctory team
 /// bc3cd4b0, which does so for two of the programs by their digests).
 pub(super) fn lower_counted(parts: &Parts, counted: bool) -> Result<Lowered, ShaderError> {
     let mut bad = HashMap::new();
@@ -371,7 +371,7 @@ struct Lower<'a> {
     /// A program with console lanes in a group of several host waves (not `halves`): the LDS
     /// dword of `wave_base`'s counter. A host need not give a host wave a wave-aligned run of
     /// flat thread ids (NVIDIA fills 2-D groups from 16 x 2 tiles), so the waves take their
-    /// console threads from a counter as with `halves` (fxceless issue #1243, Vice-Tay c125c0c).
+    /// console threads from a counter as with `halves` (the VIctory team: issue #1243, c125c0c).
     ticket: Option<u32>,
     wave_base: Option<V>,
     /// With `wave_base`: this thread's place among the active lanes of its host wave.
@@ -6285,7 +6285,7 @@ impl<'a> Lower<'a> {
         // built from its leaves up): what one wrote before its atomic is
         // seen by the thread that comes after it. The console's program
         // waits for its writes there, and those waits are not in the code
-        // here (after beloooo's 72e748ea, VIctory-Belobug-AMD).
+        // here (after the VIctory team's 72e748ea).
         let ordered = (name.starts_with("buffer_atomic") || name.starts_with("global_atomic"))
             && crate::spill::is_spilled(self.x.native)
             && super::builder_fences();
@@ -12285,7 +12285,7 @@ impl<'a> Lower<'a> {
                     let texels = self.s.m.bin(c, Bin::Mul, longer, width);
                     // DXIL's logarithm is the one to base 2 (it was taken for
                     // the natural one: every level came out 1.44 times too
-                    // high; DexNom/VIctory 921d8d3b). A length of 0 gives
+                    // high; the VIctory team 921d8d3b). A length of 0 gives
                     // minus infinity, which the sampler clamps to level 0.
                     // SampleLevel takes no clamp: the instruction's least
                     // level is applied here.

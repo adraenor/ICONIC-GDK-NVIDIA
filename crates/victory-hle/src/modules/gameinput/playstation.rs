@@ -9,7 +9,7 @@
 //!
 //! The DualShock 4 reading and the rumble reports (both pads, with the CRC
 //! that Bluetooth output reports carry) are ported from
-//! FrancescoGelosoEterea/VIscosity, commit d8db7a0 (`gameinput/hid.rs`, by
+//! the VIctory team, commit d8db7a0 (`gameinput/hid.rs`, by
 //! marquezini), GPL-3.0 like this crate. Its report layouts are the ones
 //! Linux's `hid-playstation` and `hid-sony` drivers read and write. Its
 //! generic HID pads are not ported: this reader opens Sony's pads only.

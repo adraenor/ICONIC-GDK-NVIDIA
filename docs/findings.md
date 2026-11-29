@@ -50,7 +50,7 @@ in that order of size:
 - **Boats sank, the sea plane went under.** The ocean's height and displacement maps are
   textures that compute passes write and the title's physics sample on the CPU. They were
   never brought back to title memory. Fixed by Geckomacabre's read-back as merged in
-  fxceless/victory-fork f5c03f3b; on by default here (`VICTORY_TEXTURE_BACK=0`: off).
+  the VIctory team f5c03f3b; on by default here (`VICTORY_TEXTURE_BACK=0`: off).
   With it the boat stays up through a whole run; without it sank in every one.
 - **A device loss about every 16 minutes**: a page fault inside a texture made in the same
   tenth of a second. A slot showed it before its upload had run.
@@ -85,7 +85,7 @@ in that order of size:
    for the next submission while this one is sent; view the card's own buffers where fills
    copy them now.
 2. The card: small buffers' copies in its own memory (`VICTORY_CARD_BUFFERS_MIN_KB=64`,
-   after fxceless c36971b2; not measured here yet), and the passes that run for nothing
+   after the VIctory team c36971b2; not measured here yet), and the passes that run for nothing
    without rays.
 3. Stalls: 270-660 s of a session were full of frames over 200 ms, almost all while new
    pipelines were made. `victory warm`, and a quarter of the workers for the slow ones.
@@ -97,15 +97,13 @@ in that order of size:
 
 ## The other repositories, compared
 
-Read up to 2026-11-25: Marvisak/VIctory, fxceless/victory-fork, DexNom/VIctory,
-Belobug/VIctory-Belobug-AMD, FQY55kai/ZJOU-VICTORY. What was taken is in the history,
-each commit naming its source. In short:
+Read up to 2026-11-25: the VIctory team's repositories. What was taken is in the history,
+each commit naming its source. In short, from the VIctory team:
 
-- Marvisak's commits hardly apply any more; nearly all of what they fix is here, often
-  another way. Taken: nearest normalized codes, d16 views, shader model flags.
-- fxceless: the base. Newest taken: texture read-back, small buffers on the card, hashes
-  over a buffer's own bytes.
-- DexNom: thread counts of ray dispatches, cube gradients, joined sparse ranges.
-- Belobug: pipeline workers for screen passes, the ambient stand-in's idea, pipeline and
-  constant buffer bookkeeping (romainhedouin).
-- ZJOU: render targets not set again; some shader corrections are being looked at.
+- nearest normalized codes, d16 views, shader model flags (older commits hardly apply any more;
+  nearly all of what they fix is here, often another way);
+- the base: texture read-back, small buffers on the card, hashes over a buffer's own bytes;
+- thread counts of ray dispatches, cube gradients, joined sparse ranges;
+- pipeline workers for screen passes, the ambient stand-in's idea, pipeline and constant buffer
+  bookkeeping.
+- render targets not set again; some shader corrections are being looked at.

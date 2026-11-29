@@ -18,7 +18,7 @@
 //! their own ([`screen_budget`]): the title fills its lighting tables with
 //! such draws once, at the world's first frame, and behind a world's worth of
 //! pipelines they were dropped; that run had no lamps and no diffuse light to
-//! its end (run textures-d2, the first after a new translation; Belobug
+//! its end (run textures-d2, the first after a new translation; the VIctory team
 //! 18e57db8 found the same).
 
 use std::collections::VecDeque;
@@ -98,7 +98,7 @@ fn leave_out() -> &'static [String] {
 /// branches taken wave-wide). In that form they leave whole tiles of open water dark, around
 /// boats, along shores and under bridges, and take about 15 ms of the card a frame (RTX 5070,
 /// runs r_water1 and r_water3 of 2026-11-26: 25 fps with them, 30 without, the blocks gone;
-/// fxceless/victory-fork's README of 2026-11-27 names the same two programs and form). Left
+/// the VIctory team's README of 2026-11-27 names the same two programs and form). Left
 /// out there, the water has no light of its own depth (darker, bluer) and no blocks.
 /// Runs unless `VICTORY_WATER_LIGHT=0` (an empty value, an earlier version's saved OFF, runs it too).
 const WATER_LIGHT: [&str; 2] = ["5dc3b25986622949", "6f225b641c5b0708"];

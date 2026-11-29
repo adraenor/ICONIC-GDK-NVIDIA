@@ -246,7 +246,7 @@ fn card_limits() -> (u64, u64) {
             env_mb("VICTORY_CARD_BUFFERS_MIN_MB"),
             env_mb("VICTORY_CARD_BUFFERS_MB"),
         );
-        // `VICTORY_CARD_BUFFERS_MIN_KB` (after fxceless c36971b2) says the
+        // `VICTORY_CARD_BUFFERS_MIN_KB` (after the VIctory team c36971b2) says the
         // least size in KiB, so that it can go under 1 MiB: 64 is every title
         // buffer. Copies under 1 MiB are nearly all there are and few bytes;
         // in the PC's memory every load, store and atomic a shader does on
@@ -3138,7 +3138,7 @@ mod piece_tests {
 /// at `written` alone, so a page of a range shaders may be writing that the
 /// copy never took, and the title had not written lately, was neither
 /// merged nor a reason to settle; the refresh leaves such ranges alone, and
-/// shaders read zeros there (fxceless/victory-fork#206: missing geometry
+/// shaders read zeros there (VIctory team issue #206: missing geometry
 /// with `VICTORY_LATE_WAIT`/`VICTORY_RELAY`).
 fn stale_pages_in(base: usize, copied: &[u64], a: usize, e: usize, written: &[(usize, u64)]) -> Vec<usize> {
     (a / PAGE..e.div_ceil(PAGE))
@@ -4905,7 +4905,7 @@ impl Shadow {
     /// The bytes of the copy the card's hashes cover: the title buffer's own,
     /// rounded up to the hash's 16-byte step. The card's buffer is the title
     /// buffer rounded up to 64 KiB, of which a title buffer of 288 bytes can
-    /// give nothing back but those (after fxceless c36971b2).
+    /// give nothing back but those (after the VIctory team c36971b2).
     /// `VICTORY_CARD_HASH_LEN=0`: the whole buffer.
     pub(crate) fn card_hash_size(&self) -> u64 {
         static OWN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();

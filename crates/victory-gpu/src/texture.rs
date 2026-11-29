@@ -944,7 +944,7 @@ pub(crate) fn upload_from(list: &HostList, resource: This, first: u32) {
 /// staging buffer was changed then, as before; bakes and movie planes keep
 /// that either way).
 ///
-/// Ported from Belobug/VIctory-Belobug-AMD 5d6bd84 ("Upload title textures
+/// Ported from the VIctory team 5d6bd84 ("Upload title textures
 /// in submission prelude to fix frame-order & flickering"), where it is the
 /// only way. Recorded when the list samples a texture, an upload is left out
 /// if the staging buffer held what the host copy holds at that moment; the
@@ -964,7 +964,7 @@ pub(crate) fn prelude_uploads() -> bool {
 /// a host texture ([`PreludeUpload::finish_refresh`]): `Some(first upload)`
 /// when it was never uploaded or its staging buffer was detiled since the
 /// last upload; `None` when the host texture holds what the staging buffer
-/// holds. (Ported from Belobug/VIctory-Belobug-AMD 5d6bd84.)
+/// holds. (Ported from the VIctory team 5d6bd84.)
 fn claim_upload(uploaded: &std::sync::atomic::AtomicBool, dirty: &std::sync::atomic::AtomicBool) -> Option<bool> {
     use std::sync::atomic::Ordering::AcqRel;
     let was_uploaded = uploaded.swap(true, AcqRel);
@@ -975,7 +975,7 @@ fn claim_upload(uploaded: &std::sync::atomic::AtomicBool, dirty: &std::sync::ato
 /// A title texture a list samples, its upload decided at the list's
 /// submission ([`prelude_uploads`]): its staging buffer, its host copy (both
 /// held by the list until it is reset), and its levels on demand. (Ported
-/// from Belobug/VIctory-Belobug-AMD 5d6bd84, without its texture store's
+/// from the VIctory team 5d6bd84, without its texture store's
 /// prefill, which this tree does not have.)
 #[derive(Clone)]
 pub(crate) struct PreludeUpload {
@@ -2364,7 +2364,7 @@ mod title_memory_tests {
     }
 }
 
-/// [`claim_upload`] (ported from Belobug/VIctory-Belobug-AMD 5d6bd84).
+/// [`claim_upload`] (ported from the VIctory team 5d6bd84).
 #[cfg(test)]
 mod prelude_upload_tests {
     use super::claim_upload;

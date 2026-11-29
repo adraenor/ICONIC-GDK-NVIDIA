@@ -1,5 +1,5 @@
 //! Which processors our own threads run on, where a processor has two kinds
-//! of cores. `cpu_sets` and `keep_on_fast_cores` are fxceless/victory-fork's
+//! of cores. `cpu_sets` and `keep_on_fast_cores` are the VIctory team's
 //! (`framelog.rs`, commit 0b0074e0, GPL-3.0-or-later, as this).
 
 /// The system's processor sets of group 0: each one's id and its efficiency

@@ -329,7 +329,7 @@ pub(crate) fn begin_sync_heaps() -> SyncedHeaps {
 /// [`begin_sync_heaps`] for a submission that needs round `mark` (one that
 /// began after what it reads was written, `crate::heap_marks`): asked for if
 /// it has not been. 0: as [`begin_sync_heaps`]. Ported from
-/// Belobug/VIctory-Belobug-AMD 673be0e and a609a2f.
+/// the VIctory team 673be0e and a609a2f.
 #[cfg(windows)]
 pub(crate) fn begin_sync_heaps_after(mark: u64) -> SyncedHeaps {
     if mark == 0 || !sync_aside() {
@@ -682,7 +682,7 @@ static SYNC_SHORT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::
 /// a time (`VICTORY_SYNC_IN_PLACE=1`; off by default: into a copy of the page
 /// first, through the kernel, then compared, as before).
 ///
-/// Ported from Belobug/VIctory-Belobug-AMD 15ab94e (measured there: the copy
+/// Ported from the VIctory team 15ab94e (measured there: the copy
 /// and the compare were each a pass over all of the page, 7.4 and 5.3 ms a
 /// frame of the six threads for 35 MB, run heapsync-ab1; on by default there
 /// since 8822ed4). Here the round's "reading and comparing" was 2.6-3.1 ms a
@@ -740,7 +740,7 @@ const SYNC_AT_A_TIME_FINE: usize = 64;
 /// (`VICTORY_SYNC_FINE=1`: [`SYNC_PAGES_FINE`] and [`SYNC_AT_A_TIME_FINE`];
 /// off by default: [`SYNC_PAGES`] and [`SYNC_AT_A_TIME`], as before).
 ///
-/// Ported from Belobug/VIctory-Belobug-AMD a284ca7: a round for a submission
+/// Ported from the VIctory team a284ca7: a round for a submission
 /// finds a dozen pages or so; by eight a job that was two jobs, on two of the
 /// six threads, while the submission waited for the round (2 to 3.4 ms at a
 /// time, their run city4).
@@ -1595,7 +1595,7 @@ pub(crate) fn make_waiting() {
 }
 
 // Slot eviction (`VICTORY_SLOT_EVICT=1`, `crate::resource::slot_evict`): memory stack by
-// skornuta (skornuta/victory-memory-stack 57fb136, GPL-3.0), patch 06 and its base.
+// the VIctory team (57fb136, GPL-3.0), patch 06 and its base.
 
 /// For `crate::resource::slot_evict`: of the host textures `raws` (raw
 /// pointer to title texture), those shown only by title slots a draw makes

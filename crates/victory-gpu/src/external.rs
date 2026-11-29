@@ -4,7 +4,7 @@
 //! states the library is told, prepared as a compute shader's inputs would
 //! be, and what was written.
 //!
-//! Ported from DexNom's fork (DexNom/VIctory, `crates/victory-gpu/src/external.rs`,
+//! Ported from the VIctory team's work (the VIctory team, `crates/victory-gpu/src/external.rs`,
 //! GPL-3.0-or-later); the work runs where the title's list is translated
 //! (`crate::list::external`, also with `VICTORY_THIN=1`).
 

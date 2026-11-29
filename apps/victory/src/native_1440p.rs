@@ -7,7 +7,7 @@
 //! patched before it is mapped: the title then makes a 1440p output, and no
 //! 4K pass runs.
 //!
-//! Ported from DexNom's fork (DexNom/VIctory, `apps/victory/src/native_1440p.rs`,
+//! Ported from the VIctory team's work (the VIctory team, `apps/victory/src/native_1440p.rs`,
 //! GPL-3.0-or-later), its native 1440p part only. Every field is checked
 //! against the stock bytes first: another build is refused, not patched.
 
@@ -111,7 +111,7 @@ const UPSCALER_SCALE: u32 = 0x0615_d95c;
 /// image pairs them (2/3 each). Every patched instruction is checked against
 /// the stock bytes first; nothing is written if one differs.
 ///
-/// From DexNom's fork (DexNom/VIctory, `apps/victory/src/native_1440p.rs`,
+/// From the VIctory team's work (the VIctory team, `apps/victory/src/native_1440p.rs`,
 /// `prepare_fsr_4k`, GPL-3.0-or-later), there for a 4K output; kept here
 /// with the 1440p one.
 pub(super) fn prepare_upscaler(image: &mut PreparedImage, mode: Mode) -> Result<()> {

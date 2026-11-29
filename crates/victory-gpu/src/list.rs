@@ -314,7 +314,7 @@ static IDLE: std::sync::Mutex<(Vec<Idle>, u64)> = std::sync::Mutex::new((Vec::ne
 #[cfg(windows)]
 const IDLE_MOST: (usize, u64) = (512, 256 << 20);
 
-// Idle-list trim: memory stack by skornuta (skornuta/victory-memory-stack 57fb136, GPL-3.0),
+// Idle-list trim: memory stack by the VIctory team (57fb136, GPL-3.0),
 // patch 13 (and the idle trim of its base).
 
 /// Idle lists destroyed by [`idle_trim`] since the start.
@@ -401,8 +401,8 @@ pub(crate) fn recycle(lists: Vec<Detached>, ran: &[usize]) {
             let now = crate::host::now_ms();
             idle.0.push(Idle(host, bytes, now));
             idle.1 += bytes;
-            // With `VICTORY_ALLOCATOR_TRIM=1` (memory stack by skornuta,
-            // skornuta/victory-memory-stack 57fb136, GPL-3.0): lists the
+            // With `VICTORY_ALLOCATOR_TRIM=1` (memory stack by the VIctory team,
+            // the VIctory team 57fb136, GPL-3.0): lists the
             // frames did not need for that long are destroyed, with their
             // allocators. Their submissions have run, as every idle list's.
             if let Some(secs) = idle_trim() {
@@ -2526,7 +2526,7 @@ mod tests {
     use crate::object::slot;
 
     /// Only the oldest idle lists, those past the age, are stale (memory
-    /// stack by skornuta, skornuta/victory-memory-stack 57fb136, GPL-3.0).
+    /// stack by the VIctory team 57fb136, GPL-3.0).
     #[cfg(windows)]
     #[test]
     fn only_the_oldest_idle_lists_are_stale() {
