@@ -86,8 +86,8 @@ closed while you play.
 ### Build
 
 ```powershell
-git clone https://github.com/neverresetbr/ICONIC.git
-cd ICONIC
+git clone https://github.com/neverresetbr/ICONIC-GDK-NVIDIA.git
+cd ICONIC-GDK-NVIDIA
 
 # point victory.toml (git-ignored) at your dump, outside this folder
 copy victory.example.toml victory.toml
@@ -212,8 +212,8 @@ fechados enquanto joga.
 ### Compilar
 
 ```powershell
-git clone https://github.com/neverresetbr/ICONIC.git
-cd ICONIC
+git clone https://github.com/neverresetbr/ICONIC-GDK-NVIDIA.git
+cd ICONIC-GDK-NVIDIA
 
 # aponte o victory.toml (fora do git) para a sua cópia, fora desta pasta
 copy victory.example.toml victory.toml
