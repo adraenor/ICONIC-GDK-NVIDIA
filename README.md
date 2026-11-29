@@ -11,6 +11,11 @@
   <b>Far fewer hitches.</b>
 </p>
 
+> [!IMPORTANT]
+> **Do the warm and the shader preload before you play** ([how](#️-strongly-recommended-the-warm-and-the-shader-preload)).
+> **Faça o warm e o preload dos shaders antes de jogar** ([como](#️-recomendadíssimo-o-warm-e-o-preload-dos-shaders)).
+> The preset below is tuned for my PC (RTX 5070 12 GB · Ryzen 7 9800X3D · 32 GB) · O preset é para o meu PC.
+
 <p align="center">
   <a href="#english">English</a> · <a href="#português-br">Português (BR)</a>
 </p>
@@ -35,9 +40,11 @@ changes is how steady it feels.**
 
 Everything else is the same: F1 menu, F3 stats, DLSS, frame generation and the shader warm.
 
-### The preset
+### The preset (for my PC)
 
-The settings ICONIC is tuned for, on an RTX 5070 12 GB with a Ryzen 7 9800X3D and 32 GB of RAM:
+> **These settings are for my specs:** NVIDIA RTX 5070 12 GB · AMD Ryzen 7 9800X3D · 32 GB DDR5 · 4K monitor at 60 Hz.
+> On other hardware they are a starting point, not a rule: a card with less memory or a PC with less RAM will likely
+> need the Series S profile, and a stronger card can try DLSS Quality.
 
 | F1 setting | Value |
 |---|---|
@@ -94,16 +101,29 @@ The program is `target\release\victory.exe`.
   `%LOCALAPPDATA%\victory\victory-settings.txt`.
 - Logs: `%LOCALAPPDATA%\victory\logs`. Saves: `%LOCALAPPDATA%\victory\data`.
 
-### Fewer hitches: warm the shaders
+### ⚠️ Strongly recommended: the warm and the shader preload
 
-After a first session, build every pipeline the game has asked for before you play again:
+**Do not skip these two.** Without them the game builds its shaders while you play: black screens, stutter and
+multi‑second hitches in every new place. With them, it plays smoothly from the start.
+
+**1. The warm** (once, after your first session). It builds every pipeline the game has already asked for:
 
 ```powershell
 .\target\release\victory.exe warm --used
 ```
 
-A full warm takes about half an hour and keeps the CPU busy. It only needs to run again after a driver update or a
-change to the shader translator.
+It takes about half an hour and keeps the CPU near 100 %. Run it again after a driver update or after rebuilding
+ICONIC with a change to the shader translator.
+
+**2. The shader preload** (in game). Press **F1** and choose **PRELOAD SHADERS**, or start with `--preload`:
+
+```powershell
+.\target\release\victory.exe play "D:\Games\YourDump\game_scarlett_master.exe" --preload
+```
+
+It translates every shader before the title starts. The first time takes a while; after that it is quick.
+
+Do the warm first, then play with the preload. The numbers above were measured after a full warm.
 
 ### Known issues
 
@@ -132,9 +152,11 @@ muda é a estabilidade.**
 
 O resto é igual: menu F1, painel F3, DLSS, geração de quadros e o warm dos shaders.
 
-### O preset
+### O preset (para o meu PC)
 
-As configurações para as quais o ICONIC foi ajustado, numa RTX 5070 12 GB com Ryzen 7 9800X3D e 32 GB de RAM:
+> **Estas configurações são para as minhas specs:** NVIDIA RTX 5070 12 GB · AMD Ryzen 7 9800X3D · 32 GB DDR5 · monitor 4K
+> de 60 Hz. Em outro hardware elas são um ponto de partida, não uma regra: uma placa com menos memória ou um PC com
+> menos RAM provavelmente vai precisar do perfil Series S, e uma placa mais forte pode tentar DLSS Quality.
 
 | Opção do F1 | Valor |
 |---|---|
@@ -191,16 +213,29 @@ O programa fica em `target\release\victory.exe`.
   `%LOCALAPPDATA%\victory\victory-settings.txt`.
 - Logs: `%LOCALAPPDATA%\victory\logs`. Saves: `%LOCALAPPDATA%\victory\data`.
 
-### Menos engasgos: o warm dos shaders
+### ⚠️ Recomendadíssimo: o warm e o preload dos shaders
 
-Depois da primeira partida, monte todos os pipelines que o jogo já pediu antes de jogar de novo:
+**Não pule estes dois.** Sem eles o jogo monta os shaders enquanto você joga: tela preta, engasgos e travadas de
+vários segundos em cada lugar novo. Com eles, roda liso desde o começo.
+
+**1. O warm** (uma vez, depois da primeira partida). Ele monta todos os pipelines que o jogo já pediu:
 
 ```powershell
 .\target\release\victory.exe warm --used
 ```
 
-Um warm completo leva uma meia hora e deixa o processador ocupado. Só precisa rodar de novo depois de atualizar o
-driver ou de mudar o tradutor de shaders.
+Leva uma meia hora e deixa o processador perto de 100 %. Rode de novo depois de atualizar o driver ou de recompilar
+o ICONIC com mudança no tradutor de shaders.
+
+**2. O preload dos shaders** (no jogo). Aperte **F1** e escolha **PRELOAD SHADERS**, ou abra com `--preload`:
+
+```powershell
+.\target\release\victory.exe play "D:\Jogos\SuaCopia\game_scarlett_master.exe" --preload
+```
+
+Ele traduz todos os shaders antes de o jogo começar. Na primeira vez demora; depois é rápido.
+
+Faça o warm primeiro e depois jogue com o preload. Os números acima foram medidos depois de um warm completo.
 
 ### Problemas conhecidos
 
