@@ -4,11 +4,11 @@
 
 <p align="center">
   <b>The Xbox Series build of the title, running natively on a Windows PC with an NVIDIA RTX card.</b><br>
-  DLSS, DLSS frame generation, an inâ€‘game settings menu and a live stats panel.
+  DLSS, DLSS frame generation, an in‑game settings menu and a live stats panel.
 </p>
 
 <p align="center">
-  <a href="#english">English</a> Â· <a href="#portuguÃªs-br">PortuguÃªs (BR)</a>
+  <a href="#english">English</a> · <a href="#português-br">Português (BR)</a>
 </p>
 
 ---
@@ -40,7 +40,7 @@ closed while you play.
 | | |
 |---|---|
 | OS | Windows 10 or 11, x64 |
-| CPU | x86â€‘64 with AVX2 |
+| CPU | x86‑64 with AVX2 |
 | GPU | NVIDIA RTX, recent driver. Frame generation needs RTX 40 or later and hardware accelerated GPU scheduling |
 | RAM | 32 GB or more |
 | Build tools | [Rust](https://rustup.rs) (the version is pinned in `rust-toolchain.toml`) and Visual Studio Build Tools with *Desktop development with C++* |
@@ -97,25 +97,25 @@ change to the shader translator.
 
 ---
 
-## PortuguÃªs (BR)
+## Português (BR)
 
-> **Nenhum arquivo do jogo estÃ¡ neste repositÃ³rio.** VocÃª precisa da sua prÃ³pria cÃ³pia da versÃ£o de Xbox Series
+> **Nenhum arquivo do jogo está neste repositório.** Você precisa da sua própria cópia da versão de Xbox Series
 > `v1.0.2.1` (`game_scarlett_master.exe`). Veja [docs/asset-policy.md](docs/asset-policy.md).
 
 ### O preset
 
-As configuraÃ§Ãµes para as quais o ICONIC foi ajustado, numa RTX 5070 12 GB com Ryzen 7 9800X3D e 32 GB de RAM:
+As configurações para as quais o ICONIC foi ajustado, numa RTX 5070 12 GB com Ryzen 7 9800X3D e 32 GB de RAM:
 
-| OpÃ§Ã£o do F1 | Valor |
+| Opção do F1 | Valor |
 |---|---|
 | Console | Series X |
 | Imagem do Series X | 1080p para 1440p |
 | DLSS | Performance |
-| GeraÃ§Ã£o de quadros | 2x |
+| Geração de quadros | 2x |
 | Limite de fps | 30 |
 | Tela cheia | Ligada |
 
-Medido em 23 minutos de mundo aberto: uns **19 fps desenhados** (de 15 a 28) e uns **39 na tela** com a geraÃ§Ã£o de
+Medido em 23 minutos de mundo aberto: uns **19 fps desenhados** (de 15 a 28) e uns **39 na tela** com a geração de
 quadros, sem queda. Com 32 GB de RAM o perfil Series X fica apertado: deixe o navegador e outros programas pesados
 fechados enquanto joga.
 
@@ -124,11 +124,11 @@ fechados enquanto joga.
 | | |
 |---|---|
 | Sistema | Windows 10 ou 11, 64 bits |
-| Processador | x86â€‘64 com AVX2 |
-| Placa | NVIDIA RTX, driver recente. A geraÃ§Ã£o de quadros precisa de RTX 40 ou mais nova e do agendamento de GPU acelerado por hardware |
+| Processador | x86‑64 com AVX2 |
+| Placa | NVIDIA RTX, driver recente. A geração de quadros precisa de RTX 40 ou mais nova e do agendamento de GPU acelerado por hardware |
 | RAM | 32 GB ou mais |
-| Para compilar | [Rust](https://rustup.rs) (a versÃ£o fica fixa no `rust-toolchain.toml`) e o Visual Studio Build Tools com *Desenvolvimento para desktop com C++* |
-| Jogo | a sua prÃ³pria cÃ³pia da versÃ£o de Xbox Series `v1.0.2.1` |
+| Para compilar | [Rust](https://rustup.rs) (a versão fica fixa no `rust-toolchain.toml`) e o Visual Studio Build Tools com *Desenvolvimento para desktop com C++* |
+| Jogo | a sua própria cópia da versão de Xbox Series `v1.0.2.1` |
 
 ### Compilar
 
@@ -136,10 +136,10 @@ fechados enquanto joga.
 git clone https://github.com/neverresetbr/ICONIC.git
 cd ICONIC
 
-# aponte o victory.toml (fora do git) para a sua cÃ³pia, fora desta pasta
+# aponte o victory.toml (fora do git) para a sua cópia, fora desta pasta
 copy victory.example.toml victory.toml
 
-# uma vez: os arquivos de DLSS e geraÃ§Ã£o de quadros da NVIDIA (uns 70 MB, do GitHub da prÃ³pria NVIDIA)
+# uma vez: os arquivos de DLSS e geração de quadros da NVIDIA (uns 70 MB, do GitHub da própria NVIDIA)
 .\Get-NVIDIA-DLSS.cmd
 
 $env:RUSTFLAGS = "-C target-cpu=native"
@@ -154,31 +154,31 @@ O programa fica em `target\release\victory.exe`.
 .\target\release\victory.exe play "D:\Jogos\SuaCopia\game_scarlett_master.exe"
 ```
 
-- **Primeira vez de uma versÃ£o nova:** o jogo reinicia sozinho uma vez, uns 30 segundos depois de chegar ao mundo.
-  Sem isso, a primeira partida de uma versÃ£o nova fica em uns 14 fps. Das seguintes em diante ele entra direto.
-- **F1** abre o menu de configuraÃ§Ãµes (setas escolhem e mudam, Enter salva). **F3** mostra o painel de nÃºmeros.
+- **Primeira vez de uma versão nova:** o jogo reinicia sozinho uma vez, uns 30 segundos depois de chegar ao mundo.
+  Sem isso, a primeira partida de uma versão nova fica em uns 14 fps. Das seguintes em diante ele entra direto.
+- **F1** abre o menu de configurações (setas escolhem e mudam, Enter salva). **F3** mostra o painel de números.
 - Depois de mudar algo no F1, feche o jogo com Alt+F4 e abra de novo. As escolhas ficam em
   `%LOCALAPPDATA%\victory\victory-settings.txt`.
 - Logs: `%LOCALAPPDATA%\victory\logs`. Saves: `%LOCALAPPDATA%\victory\data`.
 
 ### Menos engasgos: o warm dos shaders
 
-Depois da primeira partida, monte todos os pipelines que o jogo jÃ¡ pediu antes de jogar de novo:
+Depois da primeira partida, monte todos os pipelines que o jogo já pediu antes de jogar de novo:
 
 ```powershell
 .\target\release\victory.exe warm --used
 ```
 
-Um warm completo leva uma meia hora e deixa o processador ocupado. SÃ³ precisa rodar de novo depois de atualizar o
+Um warm completo leva uma meia hora e deixa o processador ocupado. Só precisa rodar de novo depois de atualizar o
 driver ou de mudar o tradutor de shaders.
 
 ### Problemas conhecidos
 
-- Lugares com pouca luz direta podem ficar escuros enquanto o ray tracing estÃ¡ desligado.
-- Movimentos rÃ¡pidos de cÃ¢mera podem borrar com fps baixo.
-- Controle: os botÃµes podem ficar "presos" por um instante quando o jogo engasga.
-- Ray tracing junto com a geraÃ§Ã£o de quadros ainda nÃ£o funciona.
+- Lugares com pouca luz direta podem ficar escuros enquanto o ray tracing está desligado.
+- Movimentos rápidos de câmera podem borrar com fps baixo.
+- Controle: os botões podem ficar "presos" por um instante quando o jogo engasga.
+- Ray tracing junto com a geração de quadros ainda não funciona.
 
 ---
 
-<p align="center"><sub>GPLâ€‘3.0â€‘orâ€‘later Â· see <a href="LICENSE">LICENSE</a></sub></p>
+<p align="center"><sub>GPL‑3.0‑or‑later · see <a href="LICENSE">LICENSE</a></sub></p>
