@@ -364,6 +364,9 @@ pub fn run(
     victory_hle::runtime::set_title_dll_loader(Box::new(move |file| {
         late.load(file, show).map_err(|e| format!("{e:#}"))
     }));
+    if std::env::var_os("ICONIC_MOD_MENU").is_some_and(|v| v == "1") {
+        crate::mod_menu::start(exe, &image)?;
+    }
     // SAFETY: imports are bound; from here on we run title code.
     let main = unsafe { Arc::new(image).spawn_main(dlls)? };
     let code = main

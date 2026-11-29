@@ -110,6 +110,7 @@ The program is `target\release\victory.exe`.
 - **First start of a new build:** the game restarts by itself once, about 30 seconds after you reach the world. A new
   build's first run otherwise stays at about 14 fps. Later starts go straight in.
 - **F1** opens the settings menu (arrows pick and change, Enter saves). **F3** shows the stats panel.
+- **F4** opens the optional [story-mode mod menu](docs/mod-menu.md).
 - After changing something in F1, close the game with Alt+F4 and start it again. Choices are kept in
   `%LOCALAPPDATA%\victory\victory-settings.txt`.
 - Logs: `%LOCALAPPDATA%\victory\logs`. Saves: `%LOCALAPPDATA%\victory\data`.
