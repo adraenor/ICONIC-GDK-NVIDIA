@@ -8,6 +8,10 @@
 </p>
 
 <p align="center">
+  <b>Made for NVIDIA RTX cards</b> · runs the title's Microsoft GDK (Xbox) build
+</p>
+
+<p align="center">
   <b>Far fewer hitches.</b>
 </p>
 
@@ -25,6 +29,16 @@
 
 > **No game files are in this repository.** You need your own copy of the Xbox Series build `v1.0.2.1`
 > (`game_scarlett_master.exe`). See [docs/asset-policy.md](docs/asset-policy.md).
+
+### What it is
+
+The title on Xbox Series is a **Microsoft GDK** game: it is built against the GDK's Xbox runtime (XGameRuntime, its
+Direct3D 12 for Xbox, its file and save services). ICONIC loads that build on Windows and provides those GDK pieces
+itself, translating the console's shaders and Direct3D 12 calls to the PC's.
+
+**ICONIC is made for NVIDIA RTX cards.** DLSS and DLSS frame generation are NVIDIA only (frame generation needs an
+RTX 40 or newer), and every speed change was measured on NVIDIA. Other cards (AMD, older NVIDIA) may start, with
+AMD FSR 3 frame generation at most 2x in place of DLSS, but they are untested here.
 
 ### Why ICONIC
 
@@ -141,6 +155,16 @@ Do the warm first, then play with the preload. The numbers above were measured a
 
 > **Nenhum arquivo do jogo está neste repositório.** Você precisa da sua própria cópia da versão de Xbox Series
 > `v1.0.2.1` (`game_scarlett_master.exe`). Veja [docs/asset-policy.md](docs/asset-policy.md).
+
+### O que é
+
+No Xbox Series, o jogo é um título do **Microsoft GDK**: ele é feito sobre o runtime de Xbox do GDK (XGameRuntime, o
+Direct3D 12 do Xbox, os serviços de arquivos e saves). O ICONIC carrega essa versão no Windows e fornece ele mesmo
+essas partes do GDK, traduzindo os shaders e as chamadas de Direct3D 12 do console para as do PC.
+
+**O ICONIC é feito para placas NVIDIA RTX.** DLSS e a geração de quadros DLSS são só da NVIDIA (a geração precisa
+de RTX 40 ou mais nova), e todas as melhorias de velocidade foram medidas em NVIDIA. Outras placas (AMD, NVIDIA mais
+antigas) podem até abrir, com a geração FSR 3 da AMD (no máximo 2x) no lugar do DLSS, mas não foram testadas aqui.
 
 ### Por que o ICONIC
 
