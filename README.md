@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <b>Far fewer hitches.</b>
+  <b>Free from Stutters</b>
 </p>
 
 > [!IMPORTANT]
