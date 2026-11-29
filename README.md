@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <b>Same frame rate as VIctory‑NVIDIA. Far fewer hitches.</b>
+  <b>Far fewer hitches.</b>
 </p>
 
 <p align="center">
