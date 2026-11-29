@@ -8,6 +8,10 @@
 </p>
 
 <p align="center">
+  <b>Same frame rate as VIctory‑NVIDIA. Far fewer hitches.</b>
+</p>
+
+<p align="center">
   <a href="#english">English</a> · <a href="#português-br">Português (BR)</a>
 </p>
 
@@ -17,6 +21,19 @@
 
 > **No game files are in this repository.** You need your own copy of the Xbox Series build `v1.0.2.1`
 > (`game_scarlett_master.exe`). See [docs/asset-policy.md](docs/asset-policy.md).
+
+### Why ICONIC
+
+ICONIC is VIctory‑NVIDIA with three changes on top. **The frame rate is about the same (19 to 23 fps rendered). What
+changes is how steady it feels.**
+
+| | VIctory‑NVIDIA | ICONIC |
+|---|---|---|
+| **Missing shader** | the game waits up to 500 ms for each one: in busy places this added up to freezes of almost 8 seconds | waits at most 80 ms, then carries on while it builds: **no multi‑second freezes** |
+| **CPU work per frame** | more copying and more waiting between threads | faster memory copies and less lock contention: **steadier frame times** |
+| **16 GB cards** | default memory budget | room to keep more on the card (no change on 12 GB cards) |
+
+Everything else is the same: F1 menu, F3 stats, DLSS, frame generation and the shader warm.
 
 ### The preset
 
@@ -101,6 +118,19 @@ change to the shader translator.
 
 > **Nenhum arquivo do jogo está neste repositório.** Você precisa da sua própria cópia da versão de Xbox Series
 > `v1.0.2.1` (`game_scarlett_master.exe`). Veja [docs/asset-policy.md](docs/asset-policy.md).
+
+### Por que o ICONIC
+
+O ICONIC é o VIctory‑NVIDIA com três mudanças por cima. **O fps é praticamente o mesmo (19 a 23 desenhados). O que
+muda é a estabilidade.**
+
+| | VIctory‑NVIDIA | ICONIC |
+|---|---|---|
+| **Shader que falta** | o jogo espera até 500 ms por cada um: em lugares cheios isso somava travadas de quase 8 segundos | espera no máximo 80 ms e segue enquanto ele é montado: **sem travadas de vários segundos** |
+| **Trabalho do processador por quadro** | mais cópias e mais espera entre as partes do programa | cópias de memória mais rápidas e menos disputa: **quadros mais regulares** |
+| **Placas de 16 GB** | orçamento de memória padrão | espaço para guardar mais coisa na placa (nada muda em placas de 12 GB) |
+
+O resto é igual: menu F1, painel F3, DLSS, geração de quadros e o warm dos shaders.
 
 ### O preset
 
