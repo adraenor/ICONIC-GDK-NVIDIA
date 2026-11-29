@@ -125,7 +125,7 @@ pub use lower::{host_settings, set_host_max_wave, set_host_rdna};
 pub use rect::rect_list_gs;
 pub use shader::{
     MEMORY_FAULTS, MEMORY_PAGES, MEMORY_READ_ONLY, ROOT_CBV_SPACE, SAMPLER_SPACE, SLOT_FAULTS, SLOT_MEMORY, SLOT_STRIDES,
-    SLOT_STRIDES_COUNT, SLOT_TABLE_STRIDES, USER_DATA_SPACE, VIEW_INTEGER, VIEW_SIGNED, VIEW_STRIDE_BITS, USER_DISPATCH_THREADS_X, USER_MEMORY_BASE, USER_ROOT_ADDRESS, USER_VIEW_ADDRESS, USER_VIEW_BIAS,
+    SLOT_STRIDES_COUNT, SLOT_TABLE_STRIDES, USER_DATA_SPACE, VIEW_ADDRESS_HEADER, VIEW_INTEGER, VIEW_SIGNED, VIEW_STRIDE_BITS, USER_DISPATCH_THREADS_X, USER_MEMORY_BASE, USER_ROOT_ADDRESS, USER_VIEW_ADDRESS, USER_VIEW_BIAS,
     raw_views, set_raw_views, set_view_heap_limit, view_heap_limit,
 };
 
@@ -512,8 +512,9 @@ fn translate_plain(container: &[u8]) -> Result<HostShader, ShaderError> {
         .part(FourCC::DXIL)
         .or(c.part(FourCC::ACCC))
         .ok_or(ShaderError::Malformed("no DXIL part"))?;
-    let mut native = crate::native_programs(dxil.data)?
-        .into_iter()
+    let programs = crate::native_programs(dxil.data)?;
+    let geometry_only = !programs.is_empty() && programs.iter().all(|p| p.stage == HwStage::Gs);
+    let mut native = programs.into_iter()
         .find(|p| {
             matches!(
                 p.stage,
@@ -522,7 +523,11 @@ fn translate_plain(container: &[u8]) -> Result<HostShader, ShaderError> {
         })
         .ok_or(ShaderError::Unsupported {
             offset: 0,
-            what: "a container without a vertex, pixel, compute or mesh program",
+            what: if geometry_only {
+                "translation of a native geometry shader"
+            } else {
+                "a container without a vertex, pixel, compute or mesh program"
+            },
         })?;
     // The water light's tile lists on a host of 32-lane waves: a slot a lane
     // ([`water_tile_slots`]), so no tile is lost between the two host waves of a group.
@@ -811,14 +816,63 @@ pub fn emit(
         return original;
     }
     let edges = threading::constant_edges(p, st);
-    if edges.is_empty() {
-        return original;
+    let result = if edges.is_empty() {
+        original
+    } else {
+        let p = ir::thread_edges(p, &edges)?;
+        let st = structure::structure(&p)?;
+        let io = io::raise(&p, native)?;
+        let res = resource::track(&p, &native.layout, native.stage, Some(&st))?;
+        emit_program(c, native, &p, &st, &io, &res).and_then(supported)
+    };
+    // A group of exactly one guest wave can execute the original scalar
+    // control flow in lockstep. Only retry after the cheaper forms failed.
+    let guest_lanes = if native.wave64 { 64 } else { 32 };
+    if matches!(result, Err(ShaderError::Unsupported { what: "no wave32 lowering for this wave64 program" | lower::MASK_ELSEWHERE, .. }))
+        && matches!(native.io, crate::native::StageIo::Cs(cs) if cs.threads.iter().product::<u32>() == guest_lanes)
+        && std::env::var_os("VICTORY_WAVE_WIDE").is_none_or(|v| v == "1")
+        && let Ok(shader) = emit_single_wave_group(c, native, p, st).and_then(supported)
+    {
+        return Ok(shader);
     }
-    let p = ir::thread_edges(p, &edges)?;
-    let st = structure::structure(&p)?;
-    let io = io::raise(&p, native)?;
-    let res = resource::track(&p, &native.layout, native.stage, Some(&st))?;
-    emit_program(c, native, &p, &st, &io, &res).and_then(supported)
+    result
+}
+
+/// Both halves must take the same path to every group barrier, including
+/// loop latches. Keep each mask branch as a wave vote and predicate vector
+/// instructions with EXEC. Recheck the conditions after restructuring, since
+/// a branch can expose a mask that was constant on a narrower path.
+fn emit_single_wave_group(
+    c: &Container,
+    native: &NativeProgram,
+    p: &ir::Program,
+    initial: &structure::Structured,
+) -> Result<(HostShader, Option<u32>), ShaderError> {
+    let mut wide = std::collections::HashSet::new();
+    let mut rebuilt;
+    let mut st = initial;
+    loop {
+        let before = wide.len();
+        for b in 0..st.exits.len() {
+            if st.uniform_exit(b) {
+                continue;
+            }
+            if st.wave_any[b].is_none() {
+                return Err(ShaderError::Unsupported {
+                    offset: p.blocks[b].offset,
+                    what: "an exit without a wave-wide condition",
+                });
+            }
+            wide.insert(b);
+        }
+        if wide.len() == before {
+            let io = io::raise(p, native)?;
+            let res = resource::track(p, &native.layout, native.stage, Some(st))?;
+            return emit_program(c, native, p, st, &io, &res);
+        }
+        rebuilt = structure::structure_wide(p, &wide)?;
+        st = &rebuilt;
+    }
 }
 
 /// `p` (a console wave64 compute program on a host of 32-lane waves) with the per-lane

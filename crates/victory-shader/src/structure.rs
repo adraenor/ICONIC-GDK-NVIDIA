@@ -446,6 +446,16 @@ pub struct Structured {
 }
 
 impl Structured {
+    /// Whether every lane that reaches this exit follows the same successor.
+    pub(crate) fn uniform_exit(&self, block: usize) -> bool {
+        match self.exits[block] {
+            LaneExit::Branch { when, .. } => self.wide.contains(&block)
+                || self.bools.support(when).iter().all(|a| matches!(a, Atom::Uniform(_))),
+            LaneExit::Jump(_) | LaneExit::End => true,
+            LaneExit::Indirect => false,
+        }
+    }
+
     pub(crate) fn mask_bits(&self, low: Value, high: Option<Value>) -> Option<Bool> {
         match high {
             Some(high) => self.paired_masks.get(&(low, high)),

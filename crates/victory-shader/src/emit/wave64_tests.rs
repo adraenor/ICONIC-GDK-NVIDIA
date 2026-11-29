@@ -511,6 +511,25 @@ fn a_wave_or_inside_a_lane_branch_needs_the_branch_wave_wide() {
     }
 }
 
+#[test]
+fn single_wave_group_votes_across_both_halves() {
+    let native = program(0xBF88_0000);
+    let p = ir::build(&native.code, native.wave64, native.vgprs).unwrap();
+    let st = structure::structure(&p).unwrap();
+    let c = crate::Container { digest: [0; 16], version: (1, 0), parts: vec![] };
+    let was = lower::TEST_HOST_WAVE.replace(Some(32));
+    let result = super::emit_single_wave_group(&c, &native, &p, &st);
+    lower::TEST_HOST_WAVE.set(was);
+    let (shader, wave) = result.unwrap();
+    assert_eq!(wave, Some(32));
+    let _one = super::valu_tests::ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    for (active, expected) in [(10, 0x1f), (33, 0x1_ffff), (64, u32::MAX)] {
+        if let Some(result) = on_the_card(&shader, [active, 0]) {
+            assert_eq!(result, expected);
+        }
+    }
+}
+
 fn a_wave_or_inside(skip: u32, name: &str) {
     let native = program(skip);
     let p = ir::build(&native.code, native.wave64, native.vgprs).expect("ir::build");

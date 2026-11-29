@@ -2074,11 +2074,13 @@ impl HostHeap {
         ));
         let strides = (!sampler)
             .then(|| {
-                let bytes = u64::from(victory_shader::emit::SLOT_STRIDES_COUNT) * 4;
+                let header = victory_shader::emit::VIEW_ADDRESS_HEADER as usize;
+                let bytes = header as u64 + 8 + (u64::from(count) + 1) * 8;
                 let (buffer, data) = host.upload_buffer(bytes)?;
                 // SAFETY: the buffer's whole mapping; a live buffer.
                 let gpu = unsafe {
                     std::ptr::write_bytes(data, 0, bytes as usize);
+                    data.add(header).cast::<u32>().write(count);
                     buffer.GetGPUVirtualAddress()
                 };
                 crate::host::name(&buffer, || "element strides by view heap slot".to_owned());
@@ -3497,6 +3499,7 @@ impl HostHeap {
                 }
             }
         }
+        self.write_view_address(index, view.and_then(view_address).unwrap_or(0));
         let (stride, kind) = view.map_or((None, 0), view_stride_and_kind);
         self.write_stride(index, stride.unwrap_or(0) | kind);
         let was = if stride.is_some() {
@@ -3509,6 +3512,14 @@ impl HostHeap {
             self.changed.put(index);
         }
         stale
+    }
+
+    fn write_view_address(&self, index: u32, address: u64) {
+        if let Some((_, _, data)) = &self.strides && index < self.count {
+            let offset = victory_shader::emit::VIEW_ADDRESS_HEADER as usize + 8;
+            // SAFETY: the address table is 8-byte aligned and has count + 1 entries.
+            unsafe { ((*data + offset) as *mut u64).add(index as usize).write_volatile(address) };
+        }
     }
 
     /// Writes `word` (stride | format kind) for view-heap slot `index` into
@@ -4027,6 +4038,9 @@ impl HostHeap {
             } else if for_draw {
                 // Left for later and stale since: out of the sets and the stride table.
                 let _ = self.note_buffer(index, None, false);
+            } else {
+                // A deferred buffer can have an address before it has a host descriptor.
+                self.write_view_address(index, 0);
             }
             return None;
         };
@@ -6935,6 +6949,18 @@ mod tests {
             (desc[10], desc[11]) = (addr as u32, (addr >> 32) as u32);
             View::Placed(uav, resource, desc)
         };
+
+        let header = (data + victory_shader::emit::VIEW_ADDRESS_HEADER as usize) as *const u64;
+        // SAFETY: the mapped table has a header, four addresses and a null sentinel.
+        unsafe {
+            assert_eq!(header.read(), 4);
+            let view = placed_typed(false, 59, 64);
+            heap.note_buffer(3, Some(&view), false);
+            assert_eq!(header.add(4).read(), addr);
+            assert_eq!(header.add(5).read(), 0);
+            heap.note_buffer(3, None, false);
+            assert_eq!(header.add(4).read(), 0);
+        }
 
         let s0 = heap.dynamic(4).unwrap();
         // R16G16B16A16_UINT (12): 8 bytes + VIEW_INTEGER

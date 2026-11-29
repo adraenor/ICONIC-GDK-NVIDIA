@@ -1,7 +1,7 @@
 //! Native GFX10 programs that the console compiler stores in a `DXIL` part.
 //!
 //! An `XDAT` index after the program header lists blobs stored around the
-//! bitcode; one or more of them hold native programs, zlib-packed (a vertex
+//! bitcode; one or more of them hold native programs, optionally zlib-packed (a vertex
 //! shader can carry two: compiled for use with and without a geometry
 //! shader). Layout as observed in shipped titles (index offsets are relative
 //! to the part data):
@@ -11,7 +11,7 @@
 //!               u32 kind, u32 offset, u32 size
 //! kind 0x0d     "XBCH" u32 version (3), u64 packed size, u64 unpacked size,
 //!               zlib stream
-//! unpacked      "FSSM" u32 version (0x101), u64 payload size, payload
+//! kind 0x0c or unpacked 0x0d: "FSSM" u32 version (0x101), u64 payload size, payload
 //! payload +0x00 u64 graphics slot count (6)
 //!         +0x08 u64 record offsets: LS HS ES GS VS PS (0x08..0x30),
 //!               mesh 0x48, compute 0x60; unused ones are 0xDEADBEEF_DEADBEEF
@@ -73,6 +73,7 @@ use crate::dxbc::{u32_at, u64_at};
 
 const XDAT_OFFSET: usize = 0x18;
 const MAX_XDAT_ENTRIES: usize = 64;
+const KIND_NATIVE_RAW: u32 = 0x0c;
 const KIND_NATIVE: u32 = 0x0d;
 const XBCH_VERSION: u32 = 3;
 const XBCH_HEADER: usize = 0x18;
@@ -437,13 +438,18 @@ pub fn native_programs(part: &[u8]) -> Result<Vec<NativeProgram>, ShaderError> {
     let mut out = Vec::new();
     for i in 0..count {
         let at = XDAT_OFFSET + 12 + 12 * i;
-        if u32_at(part, at)? != KIND_NATIVE {
+        let kind = u32_at(part, at)?;
+        if !matches!(kind, KIND_NATIVE_RAW | KIND_NATIVE) {
             continue;
         }
         let offset = u32_at(part, at + 4)?.into();
         let size = u32_at(part, at + 8)?.into();
         let blob = bytes(part, offset, size).ok_or(Malformed("XDAT entry out of bounds"))?;
-        out.extend(programs(&unpack(blob)?)?);
+        if kind == KIND_NATIVE_RAW {
+            out.extend(programs(blob)?);
+        } else {
+            out.extend(programs(&unpack(blob)?)?);
+        }
     }
     Ok(out)
 }
@@ -948,6 +954,15 @@ mod tests {
             out.extend_from_slice(blob);
         }
         out
+    }
+
+    #[test]
+    fn reads_uncompressed_native_entry() {
+        let blob = fssm(&[(HwStage::Vs, &VS_CODE)]);
+        let raw = native_programs(&part(&[(KIND_NATIVE_RAW, &blob)])).unwrap();
+        let packed = native_programs(&part(&[(KIND_NATIVE, &xbch(&blob))])).unwrap();
+        assert_eq!(raw, packed);
+        assert!(native_programs(&part(&[(KIND_NATIVE_RAW, &blob[..16])])).is_err());
     }
 
     #[test]

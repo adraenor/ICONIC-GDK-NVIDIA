@@ -346,6 +346,8 @@ struct Lower<'a> {
     /// of two exchange dwords, whether the group has no upper half (32 threads or fewer), and per
     /// IR block whether every lane runs it (exchanges need both halves there).
     exchange: Option<(u32, bool, Vec<bool>)>,
+    /// One complete native wave, with every branch uniform or taken wave-wide.
+    whole_wave_group: bool,
     /// With `exchange`: nothing is exchanged, each host wave acts as a wave
     /// of its own ([`with_local_waves`]).
     local: bool,
@@ -2103,6 +2105,10 @@ impl<'a> Lower<'a> {
             console_lanes,
             split_lds,
             lds_meet,
+            whole_wave_group: !x.native.wave64
+                && matches!(x.native.io, StageIo::Cs(cs) if cs.threads.iter().product::<u32>() == 32)
+                && !x.st.wide.is_empty()
+                && (0..x.st.exits.len()).all(|b| x.st.uniform_exit(b)),
             local: exchange.is_some() && LOCAL_WAVES.get(),
             local_ok: false,
             local_any: LOCAL_ANY.get(),
@@ -2750,10 +2756,11 @@ impl<'a> Lower<'a> {
     }
 
     fn run(mut self, counted: bool) -> Result<Lowered, Stop> {
+        self.whole_wave_group &= !counted;
         let p = self.x.p;
         // A host group has 32 KiB of LDS (D3D12): the program's LDS with the meetings' and
         // exchanges' dwords past it must fit (`CS_CollectTriangles_Meshlets` uses all 32 KiB).
-        if self.pairs.is_some() && self.s.lds_dwords > HOST_LDS_DWORDS {
+        if (self.pairs.is_some() || self.split_lds) && self.s.lds_dwords > HOST_LDS_DWORDS {
             return Err(unsupported(0, "LDS for the console waves' meetings past the host's 32 KiB"));
         }
         if counted {
@@ -3510,6 +3517,68 @@ impl<'a> Lower<'a> {
         Some((lo, hi))
     }
 
+    /// A heap-indexed load of a buffer descriptor whose high word is used
+    /// exclusively through its 16 address bits. Check the slot alignment
+    /// before converting the byte offset to a descriptor index.
+    fn heap_view_address(&mut self, inst: &Inst, site: Site, code: u8) -> Option<(V, V)> {
+        use super::shader::{SLOT_STRIDES, VIEW_ADDRESS_HEADER};
+        let a = self.scalar.get(&site)?;
+        if self.x.native.layout.get(a.param)?.root != RootType::ResourceHeap
+            || a.offset % 32 != 0
+        {
+            return None;
+        }
+        let index = a.dynamic?;
+        let hi = inst.write(Reg::S(code + 1))?;
+        let mut aligned = false;
+        let mut masked = false;
+        for b in &self.x.p.blocks {
+            if b.phis.iter().any(|phi| phi.args.contains(&hi)) {
+                return None;
+            }
+            for i in &b.insts {
+                if i.writes.iter().any(|&(reg, v)| reg != Reg::Scc && v == index) {
+                    aligned = i.name() == "s_lshl_b32"
+                        && matches!(&i.fields, Fields::Sop { src, .. }
+                            if matches!(src.get(1), Some(Operand::Const(133..=159))));
+                }
+                if i.reads.iter().any(|&(_, v)| v == hi) {
+                    if i.name() != "s_and_b32" || !matches!(&i.fields, Fields::Sop { src, .. }
+                        if src.iter().any(|op| matches!(op, Operand::Literal(1..=0xffff)))) {
+                        return None;
+                    }
+                    masked = true;
+                }
+            }
+        }
+        if !(aligned && masked) {
+            return None;
+        }
+        let slot = self.heap_index(site, 0, false).ok()?;
+        let c = self.cur;
+        let h = self.s.root_srv_handle(SLOT_STRIDES);
+        let iu = self.s.m.undef(self.s.t.i32);
+        let align = self.s.m.i32(4);
+        let header = self.s.m.i32(VIEW_ADDRESS_HEADER);
+        let read = |l: &mut Self, at, mask| {
+            let mask = l.s.m.i8(mask);
+            l.s.op(c, "rawBufferLoad.f32", Attr::ReadOnly, l.s.t.res_ret, 139,
+                &[h, at, iu, mask, align])
+        };
+        let count = read(self, header, 1);
+        let count = self.s.m.extract(c, count, 0);
+        let count = self.as_int(count);
+        let slot = self.s.op(c, "binary.i32", Attr::ReadNone, self.s.t.i32, 40, &[slot, count]);
+        let three = self.s.m.i32(3);
+        let offset = self.s.m.bin(c, Bin::Shl, slot, three);
+        let start = self.s.m.i32(VIEW_ADDRESS_HEADER + 8);
+        let at = self.s.m.bin(c, Bin::Add, start, offset);
+        let pair = read(self, at, 3);
+        let lo = self.s.m.extract(c, pair, 0);
+        let hi = self.s.m.extract(c, pair, 1);
+        Some((self.as_int(lo), self.as_int(hi)))
+    }
+
     /// `lo`, `hi` plus the instruction's byte offset `off`, with the carry.
     fn address_plus(&mut self, lo: V, hi: V, off: i32) -> (V, V) {
         if off == 0 {
@@ -4201,7 +4270,8 @@ impl<'a> Lower<'a> {
         // say) is the ballot of the lanes that are there: all of them, where two exchanging
         // host waves know every lane runs that block.
         let made = self.def_block.get(&lo).copied();
-        let whole = self.exchange.is_some() && !self.local && made.is_none_or(|b| self.all_lanes(b));
+        let whole = self.whole_wave_group
+            || self.exchange.is_some() && !self.local && made.is_none_or(|b| self.all_lanes(b));
         if !self.x.st.active.contains(&lo) && !whole {
             if self.exchange.is_some() && !self.local {
                 need(made.unwrap_or(0));
@@ -7395,7 +7465,9 @@ impl<'a> Lower<'a> {
             // the memory behind it (a ray-tracing structure): the address
             // from the host, the other dwords have no value.
             if count <= 4
-                && let Some((lo, hi)) = self.view_address(site)
+                && let Some((lo, hi)) = self.view_address(site).or_else(|| {
+                    (count == 4).then(|| self.heap_view_address(inst, site, code)).flatten()
+                })
             {
                 for k in 0..count {
                     let reg = Reg::S(code + k as u8);
@@ -14185,6 +14257,32 @@ mod tests {
             0,
             "dynamic v_perm_b32 must not require INT64"
         );
+    }
+
+    #[test]
+    fn a_heap_descriptor_exposes_its_address_only_on_aligned_masked_reads() {
+        let read = |shift: u32, high_mask: u32| {
+            let words = [
+                0x8F08_8001 | shift << 8, // s_lshl_b32 s8, s1, shift
+                0xBE84_0300, // s_mov_b32 s4, s0 (heap base)
+                0xBE85_0380, // s_mov_b32 s5, 0
+                0xF408_0302, 0x1000_0000, // s_load_dwordx4 s[12:15], s[4:5], s8
+                0x870D_FF0D, high_mask, // s_and_b32 s13, s13, high_mask
+                0x7E02_020C, // v_mov_b32 v1, s12
+                0x7E04_020D, // v_mov_b32 v2, s13
+                0xD834_0000, 0x0000_0201, // ds_write_b32 v1, v2
+                S_ENDPGM,
+            ];
+            let layout = vec![root(RootType::ResourceHeap, 0, 0), root(RootType::Constants, 1, 1)];
+            lower_with(&words, layout, vec![])
+        };
+        let shader = read(5, 0xffff).unwrap();
+        assert!(shader.root_srvs.contains(&crate::emit::SLOT_STRIDES));
+        for (shift, mask) in [(4, 0xffff), (5, 0x1_ffff)] {
+            assert!(matches!(read(shift, mask), Err(crate::ShaderError::Unsupported {
+                what: "a descriptor read only as data", ..
+            })));
+        }
     }
 
     #[test]
